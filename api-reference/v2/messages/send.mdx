@@ -329,7 +329,7 @@ A profile that cannot be InMailed is rejected before any credit is spent. Credit
 
 ## Premium InMail
 
-`premium_inmail: true` with `profile_url`, `subject` and `message_text`: an InMail from the classic account, using its Premium credits (free to an Open Profile, even without Premium). Always opens a new conversation. Without credits, HTTP 422 with `sub_code: "NOT_ENOUGH_INMAIL_CREDIT"`; nothing is sent.
+`premium_inmail: true` with `profile_url` and `message_text` (`subject` is optional): an InMail from the classic account, using its Premium credits (free to an Open Profile, even without Premium). Always opens a new conversation. Without credits, HTTP 422 with `sub_code: "NOT_ENOUGH_INMAIL_CREDIT"`; nothing is sent.
 
 ## Recruiter InMail
 
