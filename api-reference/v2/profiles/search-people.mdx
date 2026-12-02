@@ -75,6 +75,9 @@ There are two ways to define the search — pick whichever fits:
     <ParamField body="follower_of" type="string">
       Filter to show followers of a specific company or profile.
     </ParamField>
+    <ParamField body="actively_hiring" type="boolean | string | string[]">
+      Only people hiring on LinkedIn. `true` for any role, or a job title / array of titles (e.g. `["Software Engineer", "CTO"]`) for people hiring for those roles. Titles can also be title ids from [Typeahead](/api-reference/v2/profiles/typeahead) (`type: "title"`). With this filter, `total_available_results` is `0`: page with `has_more`.
+    </ParamField>
     <ParamField body="offset" type="integer" default={0}>
       Index of the first result to return (0-based). Combine with `count` to paginate. Any value works — it does not have to align to a page boundary.
     </ParamField>
@@ -102,13 +105,17 @@ There are two ways to define the search — pick whichever fits:
         <ResponseField name="location" type="string">Geographic location.</ResponseField>
         <ResponseField name="profile_url" type="string">Profile URL.</ResponseField>
         <ResponseField name="profile_picture" type="string">Profile picture URL.</ResponseField>
+        <ResponseField name="actively_hiring" type="boolean">Whether the person is hiring. Only with the `actively_hiring` filter.</ResponseField>
       </Expandable>
     </ResponseField>
     <ResponseField name="total_results" type="integer">
       Number of profiles returned.
     </ResponseField>
     <ResponseField name="total_available_results" type="integer">
-      Total number of matching profiles available.
+      Total number of matching profiles available. `0` with the `actively_hiring` filter.
+    </ResponseField>
+    <ResponseField name="has_more" type="boolean">
+      Whether more profiles follow. Keep increasing `offset` by `count` while it is `true`.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -129,7 +136,8 @@ There are two ways to define the search — pick whichever fits:
       }
     ],
     "total_results": 1,
-    "total_available_results": 15400
+    "total_available_results": 15400,
+    "has_more": true
   },
   "metadata": {
     "action": "search_people",
