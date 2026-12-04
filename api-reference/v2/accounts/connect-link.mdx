@@ -79,6 +79,10 @@ Links are single-use: generate a new one each time a user starts a connection.
   LinkedIn: `classic`, `sales_navigator`, `recruiter`. The page then asks the user what to connect, and which contract if there are several. Omit for classic only.
 </ParamField>
 
+<ParamField body="allow_product_selection" type="boolean" default={true}>
+  With `products`. `false` skips the choice: every product of `products` the account holds is opened during the connection. Without a licence, the LinkedIn account still connects; `GET /v2/accounts/{id}` then shows `sales_nav.connected: false`.
+</ParamField>
+
 <ParamField body="domain" type="string">
   One of your active [custom domains](#custom-domain). The link opens there instead of app.linkupapi.com.
 </ParamField>
