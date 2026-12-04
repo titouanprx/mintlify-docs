@@ -80,7 +80,9 @@ Within a single filter, multiple values are combined with **OR** (e.g. `seniorit
       Past company. Names or URLs.
     </ParamField>
     <ParamField body="company_size" type="string | string[]">
-      Headcount range, e.g. `"51-200"`, `"1-10"`, `"51-1000"`, or a list of ranges (`["11-50", "201-500"]`). Expanded to the matching size brackets (OR).
+      Headcount range, e.g. `"51-200"`, `"51-1000"`, `"10001+"`, `"Self-employed"`, or a list (OR). Custom ranges expand to the matching brackets.
+
+      Bracket ids also work: `A` Self-employed, `B` 1-10, `C` 11-50, `D` 51-200, `E` 201-500, `F` 501-1,000, `G` 1,001-5,000, `H` 5,001-10,000, `I` 10,001+.
     </ParamField>
     <ParamField body="company_type" type="string[]">
       Accepted: `Public Company`, `Privately Held`, `Non Profit`, `Educational Institution`, `Partnership`, `Self Employed`, `Self Owned`, `Government Agency`.
@@ -106,7 +108,7 @@ Within a single filter, multiple values are combined with **OR** (e.g. `seniorit
       Region / super-region (`EMEA`, `DACH`, `Benelux`, …) or place names.
     </ParamField>
     <ParamField body="postal_code" type="string[]">
-      Postal codes (e.g. `["75001"]`) or ids from Typeahead (`type: postal_code`). `postal_radius` widens the area: `5`, `10`, `25`, `35`, `50`, `75` or `100`.
+      Postal codes (e.g. `["75001"]`) or ids from Typeahead (`type: postal_code`). `postal_radius` widens the area (miles): `1`, `5`, `10`, `25`, `35`, `50`, `75` or `100`.
     </ParamField>
     <ParamField body="profile_language" type="string[]">
       Profile language. ISO code (`en`, `fr`) or name (`English`, `French`).
@@ -156,7 +158,7 @@ Within a single filter, multiple values are combined with **OR** (e.g. `seniorit
     <ParamField body="exclude" type="object">
       Leads to **exclude**, as `{ filter_name: [values] }` using the same filter names and value formats as above (names or ids). A filter can be included and excluded at once, e.g. `geography: ["France"]` with `exclude: { geography: ["Paris"] }`.
 
-      Sales Nav only supports exclusion on: `current_company`, `past_company`, `current_title`, `past_title`, `geography`, `region`, `company_headquarters`, `industry`, `school`, `function`, `account_list`, `lead_list`, `lead_interactions`, `saved`. Any other key returns `INVALID_PARAMS` (0 credits).
+      Sales Nav only supports exclusion on: `current_company`, `past_company`, `current_title`, `past_title`, `geography`, `region`, `company_headquarters`, `industry`, `school`, `function`, `seniority_level`, `account_list`, `lead_list`, `lead_interactions`, `saved`. Any other key returns `INVALID_PARAMS` (0 credits).
     </ParamField>
 
     {/* --- Paging --- */}
