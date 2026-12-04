@@ -168,6 +168,9 @@ Within a single filter, multiple values are combined with **OR** (e.g. `seniorit
     <ParamField body="count" type="integer" default={10}>
       Number of leads to return, starting at `offset`.
     </ParamField>
+    <ParamField body="strict" type="boolean" default={false}>
+      `true` refuses unknown parameter names with `INVALID_PARAMS` (0 credits). By default they are ignored and listed in `ignored_params`.
+    </ParamField>
 
   </Expandable>
 </ParamField>
@@ -257,6 +260,7 @@ Every list filter also accepts raw ids directly, so you can mix friendly names a
       Whether the seat that ran the search can see the Open Profile badge. LinkedIn hides it from some seats (every lead then looks "not open"); the API checks known Open Profiles on the same seat. When `false`, `open_link` reads `false` for every lead whatever their real status, and a `warning` is included. Probe a seat beforehand with [Check InMail Seat](/api-reference/v2/profiles/check-inmail-seat).
     </ResponseField>
     <ResponseField name="warning" type="string">Present only when `open_profile_badge_visible` is `false`.</ResponseField>
+    <ResponseField name="ignored_params" type="string[]">Parameter names the search did not use (e.g. a typo). Present only when there are some.</ResponseField>
   </Expandable>
 </ResponseField>
 
