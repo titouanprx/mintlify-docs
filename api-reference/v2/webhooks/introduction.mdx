@@ -648,6 +648,40 @@ Triggered when the account receives one or more new connection requests. Detecte
   To auto-accept an incoming invitation, call [Accept Invitation](/api-reference/v2/network/accept) with the payload's `entity_urn` and `shared_secret`. `invitation_id` is delivered as a **string** because the raw 19-digit number exceeds JavaScript's `Number.MAX_SAFE_INTEGER` — keep it as a string end to end.
 </Tip>
 
+### Seat Status
+
+Opt-in: add `seat_status` to `events`. Sent when a Sales Navigator or Recruiter seat of the account is connected or lost. Seats are separate from the LinkedIn session: a seat can be lost while the account stays connected (licence expired, seat reassigned, seat session refused), and a Recruiter seat keeps working while the account is disconnected. When the LinkedIn session itself expires you get a [`disconnection`](#disconnection) instead; the Sales Navigator seat goes with it.
+
+Sales Navigator connects on its own at the first Sales Navigator action, or right away at login with `sales_nav: true`. A lost Recruiter seat needs `POST /v2/login` with `recruiter: true` and the password again.
+
+```json
+{
+  "event_id": "6b1172ad3fe1c2a9b4d51e07",
+  "account_id": "69ee261e41fc4cbecf9f34c9",
+  "account_name": "your.email@example.com",
+  "platform": "linkedin",
+  "event": {
+    "type": "seat_status",
+    "product": "sales_navigator",
+    "status": "disconnected",
+    "contract_id": "765645407",
+    "seat_id": "206558707",
+    "reason": "no sales nav license",
+    "timestamp": "2026-12-04T09:15:30.123456"
+  },
+  "timestamp": "2026-12-04T09:15:30.123456"
+}
+```
+
+**Field reference**
+
+| Field | Type | Description |
+|---|---|---|
+| `event.product` | `string` | `sales_navigator` or `recruiter` |
+| `event.status` | `string` | `connected` (seat opened, or moved to another contract) or `disconnected` |
+| `event.contract_id` / `event.seat_id` | `string` | The seat's contract and seat ids |
+| `event.reason` | `string` | Only on `disconnected`: why the seat was lost |
+
 ### Disconnection
 
 Triggered when the account's platform session expires, the cookie is invalidated, or the user logs out. Sent to **every** webhook attached to the account regardless of subscription filters.
