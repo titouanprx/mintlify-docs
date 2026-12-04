@@ -95,7 +95,8 @@ Everything we sent, or still owe, is visible for 30 days, and replayable, from t
 | `message_delivered` *(WhatsApp, iMessage, opt-in)* | `"message_delivered"` | A message the account sent reached the recipient's phone. Not included in `all` |
 | `message_failed` *(WhatsApp, iMessage, opt-in)* | `"message_failed"` | A message the account sent could not be delivered. Not included in `all` |
 | `call` *(WhatsApp, opt-in)* | `"call"` | An incoming call: `state` is `ringing`, `missed`, `rejected`, `accepted` or `ended`, with `call_id`, `caller`, `is_video`. Decline it with `reject_call` |
-| `all` | — | Subscribe to all event types (except opt-in types: `message_read`, `message_delivered`, `message_failed`, `message_reaction`, `message_edited`, `message_deleted`, `call`) |
+| `seat_status` *(LinkedIn, opt-in)* | `"seat_status"` | A Sales Navigator or Recruiter seat of the account was connected or lost while the account itself stays connected: `product` is `sales_navigator` or `recruiter`, `status` is `connected` or `disconnected`, with `contract_id`, `seat_id` and, on loss, `reason`. Sales Navigator connects on its own at the first Sales Navigator action, or at login with `sales_nav: true` |
+| `all` | — | Subscribe to all event types (except opt-in types: `message_read`, `message_delivered`, `message_failed`, `message_reaction`, `message_edited`, `message_deleted`, `call`, `seat_status`) |
 
 <Note>
   By default, webhooks listen to **all** event types. In **custom mode**, you can filter specific events when creating the webhook by passing an `events` array. **Hosted** webhooks (SSE stream and `GET /events`) always receive every event type — only the `message_type` direction filter applies — so filter on `event.type` on your side.
