@@ -87,6 +87,12 @@ Connect a new channel account (LinkedIn, WhatsApp, etc.) to your API key. Once c
   LinkedIn only. Your own HTTP(S) proxy for this account — the login and every later request go through it. See [Custom proxy](#custom-proxy) below.
 </ParamField>
 
+<ParamField body="keep_alive" type="boolean" default={false}>
+  For clients behind a proxy that closes idle requests. A login with a LinkedIn captcha can take 2-3 minutes. With `keep_alive: true`, a login still running after 90 s returns HTTP `200` right away, sends a space every 15 s, then the usual JSON body.
+  - Read `success` / `error` in the body: the status stays `200`.
+  - Done within 90 s: same response as without the flag.
+</ParamField>
+
 ### Response
 
 <ResponseField name="success" type="boolean">
