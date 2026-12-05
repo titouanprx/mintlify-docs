@@ -1,0 +1,99 @@
+---
+title: 'Remove Connection'
+api: 'POST /v2/network'
+description: 'Remove a 1st-degree connection.'
+---
+
+## Overview
+
+Removes a member from the account's connections, like "Remove connection" in LinkedIn. To cancel a pending invitation, use [Withdraw Invitation](/api-reference/v2/network/withdraw).
+
+- The member is not notified.
+- The follow is removed on both sides, so no [Unfollow](/api-reference/v2/network/follow) call is needed.
+
+<Note>This endpoint consumes **1 credit** per request. Ignore this if you're on per-seat pricing: usage is unlimited.</Note>
+
+## Request
+
+<ParamField header="x-api-key" type="string" required>
+  Your API key for authentication.
+</ParamField>
+
+<ParamField body="account_id" type="string" required>
+  The unique identifier of the account to use.
+</ParamField>
+
+<ParamField body="action" type="string" required>
+  Must be `"remove_connection"`.
+</ParamField>
+
+<ParamField body="params" type="object" required>
+  <Expandable title="params properties">
+    <ParamField body="profile_url" type="string" required>
+      Profile URL, slug, member id (`ACoAA…`) or `urn:li:fsd_profile:…` URN.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="object">
+  <Expandable title="data properties">
+    <ResponseField name="removed" type="boolean">`true` when the connection was removed.</ResponseField>
+    <ResponseField name="profile_id" type="string">Member id (`ACoAA…`).</ResponseField>
+    <ResponseField name="profile_urn" type="string">`urn:li:fsd_profile:…` URN.</ResponseField>
+    <ResponseField name="public_identifier" type="string">Profile slug.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseExample>
+```json 200
+{
+  "success": true,
+  "data": {
+    "removed": true,
+    "profile_id": "ACoAAEMT_nsB5U1uon01_EjK9Yf4En52jDd2hGE",
+    "profile_urn": "urn:li:fsd_profile:ACoAAEMT_nsB5U1uon01_EjK9Yf4En52jDd2hGE",
+    "public_identifier": "eliott-cerpaud"
+  },
+  "metadata": {
+    "action": "remove_connection",
+    "account_id": "your-account-id",
+    "credits_consumed": 1,
+    "timestamp": "2026-12-05T10:46:54Z"
+  }
+}
+```
+
+```json 422 — Not a connection
+{
+  "success": false,
+  "error": {
+    "code": "CHANNEL_ERROR",
+    "message": "This member is not a 1st-degree connection of the account (never was, or already removed).",
+    "sub_code": "NOT_A_CONNECTION"
+  },
+  "metadata": {
+    "action": "remove_connection",
+    "credits_consumed": 1,
+    "timestamp": "2026-12-05T10:47:01Z"
+  }
+}
+```
+
+```json 400 — Profile not found
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_PARAMS",
+    "message": "Profile not found",
+    "sub_code": "PROFILE_NOT_FOUND"
+  },
+  "metadata": {
+    "action": "remove_connection",
+    "credits_consumed": 0,
+    "timestamp": "2026-12-05T10:47:01Z"
+  }
+}
+```
+</ResponseExample>
