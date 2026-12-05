@@ -133,6 +133,9 @@ Within a single filter, multiple values are combined with **OR** (e.g. `seniorit
     <ParamField body="changed_jobs" type="boolean">
       Only leads who changed jobs in the last 90 days. Same form: `posted_on_linkedin` (last 30 days), `following_your_company`, `viewed_your_profile` (last 90 days), `past_colleague`, `past_customer`.
     </ParamField>
+    <ParamField body="people_in_crm" type="boolean">
+      Only leads already in your CRM. `exclude: { people_in_crm: true }` keeps only leads not in it. Seats with the Sales Nav CRM contract only; other seats ignore it.
+    </ParamField>
     <ParamField body="lead_interactions" type="string[]">
       Your past interactions. Accepted: `Viewed profile` (`LIVP`), `Messaged` (`LIMP`).
     </ParamField>
@@ -158,7 +161,7 @@ Within a single filter, multiple values are combined with **OR** (e.g. `seniorit
     <ParamField body="exclude" type="object">
       Leads to **exclude**, as `{ filter_name: [values] }` using the same filter names and value formats as above (names or ids). A filter can be included and excluded at once, e.g. `geography: ["France"]` with `exclude: { geography: ["Paris"] }`.
 
-      Sales Nav only supports exclusion on: `current_company`, `past_company`, `current_title`, `past_title`, `geography`, `region`, `company_headquarters`, `industry`, `school`, `function`, `seniority_level`, `account_list`, `lead_list`, `lead_interactions`, `saved`. Any other key returns `INVALID_PARAMS` (0 credits).
+      Sales Nav only supports exclusion on: `current_company`, `past_company`, `current_title`, `past_title`, `geography`, `region`, `company_headquarters`, `industry`, `school`, `function`, `seniority_level`, `account_list`, `lead_list`, `lead_interactions`, `saved`, `people_in_crm` (`true`). Any other key returns `INVALID_PARAMS` (0 credits).
     </ParamField>
 
     {/* --- Paging --- */}
