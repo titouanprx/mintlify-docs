@@ -62,7 +62,10 @@ Same stored copy, one profile: send `action: "check_connection"` with `params.pr
         <ResponseField name="job_title" type="string">Headline / current job title.</ResponseField>
         <ResponseField name="profile_url" type="string">Public profile URL.</ResponseField>
         <ResponseField name="profile_picture" type="string">URL of the connection's profile picture.</ResponseField>
-        <ResponseField name="member_urn" type="string">Member URN (`urn:li:fsd_profile:ACoA…`), the id `invite` accepts. Not returned with `use_cache`.</ResponseField>
+        <ResponseField name="member_urn" type="string">Member URN (`urn:li:fsd_profile:ACoA…`), the id `invite` accepts. With `use_cache`, `null` when not known yet.</ResponseField>
+        <ResponseField name="connected_on" type="string">With `use_cache` only: day the connection was made (`YYYY-MM-DD`). `null` when the exact day is not known.</ResponseField>
+        <ResponseField name="connected_ago" type="string">With `use_cache` only: approximate age as LinkedIn words it, e.g. `"Connected 3 weeks ago"`. `null` when not known.</ResponseField>
+        <ResponseField name="connected_ago_as_of" type="string">With `use_cache` only: day `connected_ago` was read (`YYYY-MM-DD`). Count back from this day, not from today.</ResponseField>
       </Expandable>
     </ResponseField>
     <ResponseField name="total_results" type="integer">
@@ -153,7 +156,11 @@ Same stored copy, one profile: send `action: "check_connection"` with `params.pr
         "name": "Jane Doe",
         "job_title": "Founder @ Acme Corp — AI recruiting platform",
         "profile_url": "https://www.linkedin.com/in/jane-doe-42/",
-        "profile_picture": "https://media.licdn.com/dms/image/v2/.../profile.jpg"
+        "profile_picture": "https://media.licdn.com/dms/image/v2/.../profile.jpg",
+        "member_urn": "urn:li:fsd_profile:ACoAABxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx1",
+        "connected_on": null,
+        "connected_ago": "Connected 3 weeks ago",
+        "connected_ago_as_of": "2026-04-25"
       }
     ],
     "total_results": 1,
