@@ -1,10 +1,13 @@
 ---
-title: 'Get Credit Balance'
+title: 'Credits and Seats'
 api: 'GET /v2/credits'
-description: 'Check your current credit balance'
+description: 'Check your credit balance and your seats'
 ---
 
-Retrieve the number of credits remaining on your account.
+Returns the credits left on your API key. Free.
+
+- **Per-account plan:** usage is unlimited. Credits are only consumed by [email enrichment](/api-reference/v2/enrich/find-email).
+- **Credit plans:** most actions consume credits, see [Billing](/api-reference/v2/introduction#billing).
 
 ### Header Parameters
 
@@ -14,20 +17,46 @@ Retrieve the number of credits remaining on your account.
 
 ### Response
 
-<ResponseField name="success" type="boolean">
-  Whether the request was successful
-</ResponseField>
-
 <ResponseField name="data" type="object">
   <Expandable title="Properties">
     <ResponseField name="credits" type="integer">
-      The number of credits remaining on your account
+      Credits remaining.
+    </ResponseField>
+    <ResponseField name="pricing_model" type="string">
+      `"accounts"`. Only on the per-account plan.
+    </ResponseField>
+    <ResponseField name="unlimited_usage" type="boolean">
+      `true`. Only on the per-account plan: `0` credits does not block your calls.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Seats
+
+`GET /v2/seats` returns the seats of your per-account plan and the accounts connected. Free.
+
+<ResponseField name="data" type="object">
+  <Expandable title="Properties">
+    <ResponseField name="has_accounts_plan" type="boolean">
+      `true` on the per-account plan. When `false`, only `connected_accounts` is returned.
+    </ResponseField>
+    <ResponseField name="connected_accounts" type="integer">
+      Accounts currently connected, all your API keys included.
+    </ResponseField>
+    <ResponseField name="seats" type="integer">
+      Accounts your plan covers.
+    </ResponseField>
+    <ResponseField name="auto_upgrade" type="boolean">
+      `true`: you can connect more accounts than `seats`, billed at renewal. `false`: one account too many returns `SEAT_LIMIT_REACHED`.
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      `active`, `trialing` or `past_due`.
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 <ResponseExample>
-```json Success Response
+```json Credits
 {
   "success": true,
   "data": {
@@ -36,12 +65,47 @@ Retrieve the number of credits remaining on your account.
   "metadata": {
     "action": "get_credits",
     "credits_consumed": 0,
-    "timestamp": "2025-01-15T10:30:00.000000"
+    "timestamp": "2026-12-09T10:30:00Z"
   }
 }
 ```
 
-```json Error — Invalid API Key
+```json Credits (per-account plan)
+{
+  "success": true,
+  "data": {
+    "credits": 500,
+    "pricing_model": "accounts",
+    "unlimited_usage": true,
+    "credits_used_for": "data enrichment (/v2/enrich) only"
+  },
+  "metadata": {
+    "action": "get_credits",
+    "credits_consumed": 0,
+    "timestamp": "2026-12-09T10:30:00Z"
+  }
+}
+```
+
+```json Seats
+{
+  "success": true,
+  "data": {
+    "has_accounts_plan": true,
+    "connected_accounts": 12,
+    "status": "active",
+    "seats": 15,
+    "auto_upgrade": true
+  },
+  "metadata": {
+    "action": "get_seats",
+    "credits_consumed": 0,
+    "timestamp": "2026-12-09T10:30:00Z"
+  }
+}
+```
+
+```json Invalid API Key
 {
   "success": false,
   "error": {
@@ -49,15 +113,9 @@ Retrieve the number of credits remaining on your account.
     "message": "Invalid API Key"
   },
   "metadata": {
-    "action": "get_credits",
     "credits_consumed": 0,
-    "timestamp": "2025-01-15T10:30:00.000000"
+    "timestamp": "2026-12-09T10:30:00Z"
   }
 }
 ```
 </ResponseExample>
-
-### Notes
-- This endpoint does **not** consume any credits
-- Use this to monitor your usage and implement low-credit alerts in your application
-- Credits are consumed by most API actions — see the [Introduction](/api-reference/v2/introduction#credit-system) for details on the credit system
