@@ -18,7 +18,9 @@ The page is hosted at `url` (`https://app.linkupapi.com/book/{slug}`, or your [c
 | `list_bookings` / `get_booking` | `page_id`, `status` / `booking_id` |
 | `cancel_booking` / `reschedule_booking` | `booking_id`, `reason` / `start` |
 
-Other `create_page` options: `buffer_before_minutes`, `buffer_after_minutes`, `min_notice_minutes` (default 240), `max_days_ahead` (default 60), `max_bookings_per_day`, `slot_interval_minutes`, `calendar_id`, `conflict_calendar_ids`, `host_name`, `description`, `slug`, `redirect_url`, `domain`.
+Other `create_page` options: `date_overrides` (`{"2026-12-24": []}` closes a day, or gives other hours that day), `buffer_before_minutes`, `buffer_after_minutes`, `min_notice_minutes` (default 240), `max_days_ahead` (default 60), `max_bookings_per_day`, `slot_interval_minutes`, `calendar_id`, `conflict_calendar_ids`, `host_name`, `host_avatar_url`, `banner_url`, `allow_guests` (default true, up to `max_guests` = 10), `description`, `slug`, `redirect_url`, `domain`.
+
+`questions[].type`: `text`, `textarea`, `phone`, or `select` / `radio` / `checkboxes` with `options`.
 
 `location.type`: `video` (Meet or Teams link), `url` (your own link in `value`), `phone`, `in_person` or `none`.
 
@@ -35,7 +37,10 @@ Webhooks: `booking_created`, `booking_cancelled`, `booking_rescheduled` (name th
     "time_zone": "Europe/Paris",
     "availability": { "monday": [{ "start": "09:00", "end": "12:00" }, { "start": "14:00", "end": "18:00" }], "friday": [{ "start": "09:00", "end": "12:00" }] },
     "location": { "type": "video" },
-    "questions": [{ "label": "Company", "required": true }],
+    "date_overrides": { "2026-12-24": [] },
+    "questions": [{ "label": "Company", "required": true }, { "label": "Team size", "type": "radio", "options": ["1-10", "11-50", "50+"] }],
+    "host_avatar_url": "https://acme.com/me.jpg",
+    "banner_url": "https://acme.com/banner.png",
     "brand_name": "Acme",
     "logo_url": "https://acme.com/logo.png",
     "brand_color": "#27CAFF"
@@ -72,6 +77,7 @@ Webhooks: `booking_created`, `booking_cancelled`, `booking_rescheduled` (name th
   "end": "2026-12-15T10:30:00+01:00",
   "time_zone": "Europe/Paris",
   "invitee": { "name": "Jane Doe", "email": "jane@example.com" },
+  "guests": ["cto@example.com"],
   "answers": { "company": "Initech" },
   "conference_url": "https://meet.google.com/abc-defg-hij",
   "manage_url": "https://app.linkupapi.com/booking/MuTQ_z38Xl4iwC0NEmVoaOP94zCOLdFb",
