@@ -17,14 +17,19 @@ The page is hosted at `url` (`https://app.linkupapi.com/book/{slug}`, or your [c
 | `book` | `page_id`, `start`, `name`, `email`, `answers`, `guests` |
 | `list_bookings` / `get_booking` | `page_id`, `status` / `booking_id` |
 | `cancel_booking` / `reschedule_booking` | `booking_id`, `reason` / `start` |
+| `create_edit_link` | `page_id`, `expires_in_minutes` (default 60), `editable_fields`, `return_url` |
 
 Other `create_page` options: `date_overrides` (`{"2026-12-24": []}` closes a day, or gives other hours that day), `buffer_before_minutes`, `buffer_after_minutes`, `min_notice_minutes` (default 240), `max_days_ahead` (default 60), `max_bookings_per_day`, `slot_interval_minutes`, `calendar_id`, `conflict_calendar_ids`, `host_name`, `host_avatar_url`, `banner_url`, `allow_guests` (default true, up to `max_guests` = 10), `description`, `slug`, `redirect_url`, `domain`.
 
 `questions[].type`: `text`, `textarea`, `phone`, or `select` / `radio` / `checkboxes` with `options`.
 
+`create_edit_link` returns a hosted settings page (white label, iframe-friendly) where your own user edits their page: hours, days off, photo, banner, questions. By default it can't change the brand, the calendar or the domain.
+
+Photos: `POST /v2/scheduler/upload`, multipart `file` + `page_id` + `kind` (`avatar`, `banner`, `logo`), PNG / JPEG / WebP up to 5 MB.
+
 `location.type`: `video` (Meet or Teams link), `url` (your own link in `value`), `phone`, `in_person` or `none`.
 
-Webhooks: `booking_created`, `booking_cancelled`, `booking_rescheduled` (name them in `events`, `all` doesn't include them).
+Webhooks: `booking_created`, `booking_cancelled`, `booking_rescheduled`, `booking_page_updated` (name them in `events`, `all` doesn't include them).
 
 <RequestExample>
 ```json create_page
