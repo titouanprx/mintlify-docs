@@ -73,7 +73,7 @@ There are two ways to define the search — pick whichever fits:
       Filter to show connections of a specific profile (profile URL, identifier, or the id returned by Typeahead `people`).
     </ParamField>
     <ParamField body="follower_of" type="string">
-      Filter to show followers of a specific company or profile.
+      Filter to show followers of a specific member (profile URL or identifier). Members only: a company page is not accepted. For people following your own company, use `following_your_company` on [Search People (Sales Nav)](/api-reference/v2/profiles/search-people-nav).
     </ParamField>
     <ParamField body="actively_hiring" type="boolean | string | string[]">
       Only people hiring on LinkedIn. `true` for any role, or a job title / array of titles (e.g. `["Software Engineer", "CTO"]`) for people hiring for those roles. Titles can also be title ids from [Typeahead](/api-reference/v2/profiles/typeahead) (`type: "title"`). With this filter, `total_available_results` is `0`: page with `has_more`.
