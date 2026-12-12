@@ -25,7 +25,7 @@ Other `create_page` options: `date_overrides` (`{"2026-12-24": []}` closes a day
 
 `create_edit_link` returns a hosted settings page (white label, iframe-friendly) where your own user edits their page: hours, days off, photo, banner, questions. By default it can't change the brand, the calendar or the domain.
 
-Photos: `POST /v2/scheduler/upload`, multipart `file` + `page_id` + `kind` (`avatar`, `banner`, `logo`), PNG / JPEG / WebP up to 5 MB.
+Photos: `POST /v2/scheduler/upload`, multipart `file` + `page_id` + `kind` (`avatar`, `banner`, `logo`), PNG / JPEG / WebP up to 5 MB. The banner is shown across the page at 4:1 (1600 × 400 fits).
 
 `location.type`: `video` (Meet or Teams link), `url` (your own link in `value`), `phone`, `in_person` or `none`.
 
