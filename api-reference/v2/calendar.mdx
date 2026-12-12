@@ -15,10 +15,12 @@ Works on an email account connected with `calendar: true` ([login](/api-referenc
 | `get_event` / `delete_event` | `event_id` |
 | `create_event` / `update_event` | `title`, `start`, `end`, `body`, `location`, `attendees`, `recurrence`, `conference` (+ `event_id` to update) |
 | `respond_event` | `event_id`, `status` (`yes`, `no`, `maybe`) |
-| `cancel_event` | `event_id` (organizer only) |
+| `cancel_event` / `restore_event` | `event_id` (organizer only) |
 | `get_availability` | `start`, `end`, `calendar_ids`, `time_zone`, `min_free_minutes` |
 
 `conference: true` adds a Meet (Google) or Teams (Outlook) link.
+
+Events come back with the fields shown in the `create_event` response (`list_events` and `get_event` too). Occurrences of a recurring event carry `master_event_id`. `delete_*` returns `deleted: true`, `cancel_event` / `restore_event` return `cancelled`, `respond_event` returns `response_status`.
 
 <RequestExample>
 ```json create_event
@@ -45,10 +47,83 @@ Works on an email account connected with `calendar: true` ([login](/api-referenc
 </RequestExample>
 
 <ResponseExample>
+```json create_event
+{
+  "success": true,
+  "data": {
+    "id": "es29inopgi5ttn2j9skrjh162o",
+    "calendar_id": "primary@example.com",
+    "master_event_id": null,
+    "ical_uid": "es29inopgi5ttn2j9skrjh162o@google.com",
+    "created_at": "2026-12-12T11:42:51.000Z",
+    "updated_at": "2026-12-12T11:42:51.953Z",
+    "title": "Demo",
+    "body": null,
+    "location": null,
+    "url": "https://www.google.com/calendar/event?eid=...",
+    "is_cancelled": false,
+    "is_all_day": false,
+    "is_attendees_list_hidden": false,
+    "guests_can_modify": false,
+    "start": { "date_time": "2026-12-15T10:00:00+01:00", "time_zone": "Europe/Paris" },
+    "end": { "date_time": "2026-12-15T10:30:00+01:00", "time_zone": "Europe/Paris" },
+    "recurrence": null,
+    "organizer": { "email": "me@example.com", "name": "Me", "is_self": true },
+    "attendees": [
+      { "email": "prospect@example.com", "name": null, "comment": null, "is_organizer": false, "is_self": false, "type": "required", "response_status": "noreply" }
+    ],
+    "conference": { "provider": "google_meet", "conference_id": "vgt-jkvm-uzo", "url": "https://meet.google.com/vgt-jkvm-uzo" },
+    "visibility": "default",
+    "transparency": "opaque",
+    "event_type": "default",
+    "color": null
+  },
+  "metadata": { "action": "create_event", "account_id": "your-email-account-id", "credits_consumed": 1, "timestamp": "2026-12-12T11:42:52.101694" }
+}
+```
+
+```json list_events
+{
+  "success": true,
+  "data": {
+    "events": [
+      { "id": "es29inopgi5ttn2j9skrjh162o", "title": "Demo", "start": { "date_time": "2026-12-15T10:00:00+01:00", "time_zone": "Europe/Paris" }, "end": { "date_time": "2026-12-15T10:30:00+01:00", "time_zone": "Europe/Paris" } }
+    ],
+    "next_cursor": "CigKGjZtM2MwYXQ2NGY3YjdodjlwMTFxOWdkMzg4..."
+  }
+}
+```
+
+```json list_calendars
+{
+  "success": true,
+  "data": {
+    "calendars": [{
+      "id": "me@example.com",
+      "name": "me@example.com",
+      "description": null,
+      "time_zone": "Europe/Paris",
+      "is_primary": true,
+      "is_read_only": false,
+      "is_owned_by_user": true,
+      "access_role": "owner",
+      "background_color": "#9fe1e7",
+      "foreground_color": "#000000",
+      "version": "\"1763930395381647\""
+    }],
+    "next_cursor": null
+  }
+}
+```
+
 ```json get_availability
 {
   "success": true,
   "data": {
+    "start": "2026-12-15T08:00:00+01:00",
+    "end": "2026-12-15T18:00:00+01:00",
+    "time_zone": "Europe/Paris",
+    "calendar_ids": ["primary"],
     "busy": [{ "start": "2026-12-15T09:00:00+01:00", "end": "2026-12-15T12:00:00+01:00", "calendar_ids": ["primary"] }],
     "free": [
       { "start": "2026-12-15T08:00:00+01:00", "end": "2026-12-15T09:00:00+01:00" },
@@ -56,5 +131,9 @@ Works on an email account connected with `calendar: true` ([login](/api-referenc
     ]
   }
 }
+```
+
+```json delete_event
+{ "success": true, "data": { "event_id": "es29inopgi5ttn2j9skrjh162o", "deleted": true } }
 ```
 </ResponseExample>
