@@ -163,7 +163,8 @@
               {
                 "group": "Calendar",
                 "pages": [
-                  "api-reference/v2/calendar"
+                  "api-reference/v2/calendar",
+                  "api-reference/v2/scheduler"
                 ]
               },
               {

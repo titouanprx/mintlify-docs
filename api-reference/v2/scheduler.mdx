@@ -1,0 +1,84 @@
+---
+title: 'Scheduler'
+api: 'POST /v2/scheduler'
+description: 'Booking pages (like Calendly) on a Google or Outlook calendar'
+---
+
+A booking page shows the free times of an email account connected with `calendar: true`. When a visitor books a time, the event is created in that calendar with the visitor as attendee. Google or Outlook sends the invitation, with the Meet or Teams link. The invitation also holds a private link to reschedule or cancel. **No credits.**
+
+The page is hosted at `url` (`https://app.linkupapi.com/book/{slug}`, or your [custom domain](/api-reference/v2/accounts/connect-link) with `domain`). It shows no LinkupAPI branding, and you can embed it in an iframe.
+
+| `action` | `params` |
+| --- | --- |
+| `create_page` | `account_id`, `title`, `duration_minutes`, `availability`, `time_zone`, `location`, `questions`, `brand_name`, `logo_url`, `brand_color`, … |
+| `list_pages` / `get_page` / `delete_page` | `page_id` |
+| `update_page` | `page_id` + fields to change, `status` (`active`, `paused`) |
+| `get_slots` | `page_id`, `start`, `end` (`YYYY-MM-DD`), `time_zone` |
+| `book` | `page_id`, `start`, `name`, `email`, `answers` |
+| `list_bookings` / `get_booking` | `page_id`, `status` / `booking_id` |
+| `cancel_booking` / `reschedule_booking` | `booking_id`, `reason` / `start` |
+
+Other `create_page` options: `buffer_before_minutes`, `buffer_after_minutes`, `min_notice_minutes` (default 240), `max_days_ahead` (default 60), `max_bookings_per_day`, `slot_interval_minutes`, `calendar_id`, `conflict_calendar_ids`, `host_name`, `description`, `slug`, `redirect_url`, `domain`.
+
+`location.type`: `video` (Meet or Teams link), `url` (your own link in `value`), `phone`, `in_person` or `none`.
+
+Webhooks: `booking_created`, `booking_cancelled`, `booking_rescheduled` (name them in `events`, `all` doesn't include them).
+
+<RequestExample>
+```json create_page
+{
+  "action": "create_page",
+  "account_id": "your-email-account-id",
+  "params": {
+    "title": "Product demo",
+    "duration_minutes": 30,
+    "time_zone": "Europe/Paris",
+    "availability": { "monday": [{ "start": "09:00", "end": "12:00" }, { "start": "14:00", "end": "18:00" }], "friday": [{ "start": "09:00", "end": "12:00" }] },
+    "location": { "type": "video" },
+    "questions": [{ "label": "Company", "required": true }],
+    "brand_name": "Acme",
+    "logo_url": "https://acme.com/logo.png",
+    "brand_color": "#27CAFF"
+  }
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json create_page
+{
+  "success": true,
+  "data": {
+    "id": "6b1d5554fbd16b05e98bdc48",
+    "account_id": "your-email-account-id",
+    "slug": "product-demo-x7k2p",
+    "url": "https://app.linkupapi.com/book/product-demo-x7k2p",
+    "status": "active",
+    "title": "Product demo",
+    "duration_minutes": 30,
+    "time_zone": "Europe/Paris",
+    "location": { "type": "video", "value": null },
+    "brand_name": "Acme",
+    "brand_color": "#27CAFF"
+  }
+}
+```
+
+```json booking (webhook / get_booking)
+{
+  "id": "6b1d5493fbd16b05e98bdc35",
+  "status": "booked",
+  "start": "2026-12-15T10:00:00+01:00",
+  "end": "2026-12-15T10:30:00+01:00",
+  "time_zone": "Europe/Paris",
+  "invitee": { "name": "Jane Doe", "email": "jane@example.com" },
+  "answers": { "company": "Initech" },
+  "conference_url": "https://meet.google.com/abc-defg-hij",
+  "manage_url": "https://app.linkupapi.com/booking/MuTQ_z38Xl4iwC0NEmVoaOP94zCOLdFb",
+  "page_id": "6b1d5554fbd16b05e98bdc48",
+  "event_id": "es29inopgi5ttn2j9skrjh162o",
+  "cancelled_at": null,
+  "created_at": "2026-12-12T14:05:07Z"
+}
+```
+</ResponseExample>
