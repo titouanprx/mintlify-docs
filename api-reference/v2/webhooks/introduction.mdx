@@ -686,29 +686,7 @@ Sales Navigator connects on its own at the first Sales Navigator action, or righ
 
 ### Calendar events
 
-Opt-in: name the types in `events`, on an email account connected with its calendar. Changes are picked up within about a minute. `calendar_event` is the [event object](/api-reference/v2/calendar/events); on `calendar_event_deleted` it only carries `id`, `calendar_id` and, when known, `master_event_id` and `ical_uid`. Calendar types carry a `calendar` object instead.
-
-```json
-{
-  "event_id": "6b1a0c2f3fe1c2a9b4d51e09",
-  "account_id": "69ee261e41fc4cbecf9f34d1",
-  "account_name": "you@company.com",
-  "platform": "email",
-  "event": {
-    "type": "calendar_event_updated",
-    "calendar_event": {
-      "id": "7k3m0q2v9r1s4t6u8w0y",
-      "calendar_id": "you@company.com",
-      "title": "Demo",
-      "start": { "date_time": "2026-12-15T11:00:00+01:00", "time_zone": "Europe/Paris" },
-      "end": { "date_time": "2026-12-15T11:30:00+01:00", "time_zone": "Europe/Paris" },
-      "attendees": [{ "email": "prospect@example.com", "response_status": "yes" }]
-    },
-    "timestamp": "2026-12-12T10:01:02.123456"
-  },
-  "timestamp": "2026-12-12T10:01:02.123456"
-}
-```
+Opt-in: name the calendar types in `events`. `event.calendar_event` is the event (only its `id` on `calendar_event_deleted`); calendar types carry `event.calendar`. Changes arrive within about a minute.
 
 ### Disconnection
 

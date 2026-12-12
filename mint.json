@@ -163,9 +163,7 @@
     {
       "group": "Calendar",
       "pages": [
-        "api-reference/v2/calendar/calendars",
-        "api-reference/v2/calendar/events",
-        "api-reference/v2/calendar/availability"
+        "api-reference/v2/calendar"
       ]
     },
     {

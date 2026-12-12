@@ -1,0 +1,60 @@
+---
+title: 'Calendar'
+api: 'POST /v2/calendar'
+description: 'Calendars, events and availability of a Google or Outlook mailbox'
+---
+
+Works on an email account connected with `calendar: true` ([login](/api-reference/v2/accounts/login) or [connect link](/api-reference/v2/accounts/connect-link)). `calendar_id` defaults to the primary calendar. **1 credit** per call.
+
+| `action` | `params` |
+| --- | --- |
+| `list_calendars` | `count`, `cursor` |
+| `get_calendar` / `delete_calendar` | `calendar_id` |
+| `create_calendar` / `update_calendar` | `name` (+ `calendar_id` to update) |
+| `list_events` | `start`, `end`, `query`, `count`, `cursor` |
+| `get_event` / `delete_event` | `event_id` |
+| `create_event` / `update_event` | `title`, `start`, `end`, `body`, `location`, `attendees`, `recurrence`, `conference` (+ `event_id` to update) |
+| `respond_event` | `event_id`, `status` (`yes`, `no`, `maybe`) |
+| `cancel_event` | `event_id` (organizer only) |
+| `get_availability` | `start`, `end`, `calendar_ids`, `time_zone`, `min_free_minutes` |
+
+`conference: true` adds a Meet (Google) or Teams (Outlook) link.
+
+<RequestExample>
+```json create_event
+{
+  "account_id": "your-email-account-id",
+  "action": "create_event",
+  "params": {
+    "title": "Demo",
+    "start": { "date_time": "2026-12-15T10:00:00", "time_zone": "Europe/Paris" },
+    "end": { "date_time": "2026-12-15T10:30:00", "time_zone": "Europe/Paris" },
+    "attendees": [{ "email": "prospect@example.com" }],
+    "conference": true
+  }
+}
+```
+
+```json get_availability
+{
+  "account_id": "your-email-account-id",
+  "action": "get_availability",
+  "params": { "start": "2026-12-15T08:00:00+01:00", "end": "2026-12-15T18:00:00+01:00", "time_zone": "Europe/Paris" }
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json get_availability
+{
+  "success": true,
+  "data": {
+    "busy": [{ "start": "2026-12-15T09:00:00+01:00", "end": "2026-12-15T12:00:00+01:00", "calendar_ids": ["primary"] }],
+    "free": [
+      { "start": "2026-12-15T08:00:00+01:00", "end": "2026-12-15T09:00:00+01:00" },
+      { "start": "2026-12-15T12:00:00+01:00", "end": "2026-12-15T18:00:00+01:00" }
+    ]
+  }
+}
+```
+</ResponseExample>
