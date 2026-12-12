@@ -47,6 +47,10 @@ Links are single-use: generate a new one each time a user starts a connection.
   Choices on the email step: `google` and `microsoft` are one-click OAuth buttons (the user picks the mailbox on the provider's consent screen), `smtp` opens the IMAP/SMTP form. Pass `["google"]` for a single "Continue with Google" button.
 </ParamField>
 
+<ParamField body="calendar" type="boolean" default={false}>
+  Google and Microsoft mailboxes: also ask for the mailbox's calendar, for [`POST /v2/calendar`](/api-reference/v2/calendar/calendars).
+</ParamField>
+
 <ParamField body="expires_in" type="integer" default="3600">
   Link lifetime in seconds, from 60 to 604800 (7 days).
 </ParamField>

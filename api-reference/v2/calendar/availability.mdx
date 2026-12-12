@@ -1,0 +1,54 @@
+---
+title: 'Availability'
+api: 'POST /v2/calendar'
+description: 'Busy and free time of one or more calendars, to offer meeting slots'
+---
+
+`action: "get_availability"` returns the busy and free time of the account's calendars over a period, built from their events. Busy = events not cancelled, not shown as free, and not declined; overlapping events are merged. Same endpoint and account as [Calendars](/api-reference/v2/calendar/calendars). **1 credit** per call.
+
+<ParamField body="params.start" type="string" required>ISO 8601 date or date-time.</ParamField>
+<ParamField body="params.end" type="string" required>ISO 8601. 62 days after `start` at most.</ParamField>
+<ParamField body="params.calendar_ids" type="array">Calendars to combine, 10 at most. Default `["primary"]`.</ParamField>
+<ParamField body="params.time_zone" type="string">IANA time zone of the returned times and of all-day events. Default `UTC`.</ParamField>
+<ParamField body="params.min_free_minutes" type="integer">Drop free slots shorter than this.</ParamField>
+
+<RequestExample>
+```json Request
+{
+  "account_id": "your-email-account-id",
+  "action": "get_availability",
+  "params": {
+    "start": "2026-12-15T08:00:00+01:00",
+    "end": "2026-12-15T18:00:00+01:00",
+    "time_zone": "Europe/Paris",
+    "min_free_minutes": 30
+  }
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "success": true,
+  "data": {
+    "start": "2026-12-15T08:00:00+01:00",
+    "end": "2026-12-15T18:00:00+01:00",
+    "time_zone": "Europe/Paris",
+    "calendar_ids": ["primary"],
+    "busy": [
+      { "start": "2026-12-15T09:00:00+01:00", "end": "2026-12-15T12:00:00+01:00", "calendar_ids": ["primary"] }
+    ],
+    "free": [
+      { "start": "2026-12-15T08:00:00+01:00", "end": "2026-12-15T09:00:00+01:00" },
+      { "start": "2026-12-15T12:00:00+01:00", "end": "2026-12-15T18:00:00+01:00" }
+    ]
+  },
+  "metadata": { "action": "get_availability", "account_id": "your-email-account-id", "credits_consumed": 1, "timestamp": "2026-12-12T10:00:00Z" }
+}
+```
+</ResponseExample>
+
+<Note>
+  Event titles and attendees are never returned here. Cut `free` into slots of your meeting length on your side.
+</Note>

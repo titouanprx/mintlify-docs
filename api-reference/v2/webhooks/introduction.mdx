@@ -96,10 +96,12 @@ Everything we sent, or still owe, is visible for 30 days, and replayable, from t
 | `message_failed` *(WhatsApp, iMessage, opt-in)* | `"message_failed"` | A message the account sent could not be delivered. Not included in `all` |
 | `call` *(WhatsApp, opt-in)* | `"call"` | An incoming call: `state` is `ringing`, `missed`, `rejected`, `accepted` or `ended`, with `call_id`, `caller`, `is_video`. Decline it with `reject_call` |
 | `seat_status` *(LinkedIn, opt-in)* | `"seat_status"` | A Sales Navigator or Recruiter seat of the account was connected or lost while the account itself stays connected: `product` is `sales_navigator` or `recruiter`, `status` is `connected` or `disconnected`, with `contract_id`, `seat_id` and, on loss, `reason`. Sales Navigator connects on its own at the first Sales Navigator action, or at login with `sales_nav: true` |
-| `all` | — | Subscribe to all event types (except opt-in types: `message_read`, `message_delivered`, `message_failed`, `message_reaction`, `message_edited`, `message_deleted`, `call`, `seat_status`) |
+| `calendar_event_created` / `calendar_event_updated` / `calendar_event_deleted` *(email, opt-in)* | same | An event of the mailbox's calendars was created, changed or deleted. See [Calendar events](#calendar-events) |
+| `calendar_created` / `calendar_updated` / `calendar_deleted` *(email, opt-in)* | same | A calendar of the mailbox was added, changed or removed |
+| `all` | — | Subscribe to all event types (except opt-in types: `message_read`, `message_delivered`, `message_failed`, `message_reaction`, `message_edited`, `message_deleted`, `call`, `seat_status`, and the calendar ones) |
 
 <Note>
-  By default, webhooks listen to **all** event types. In **custom mode**, you can filter specific events when creating the webhook by passing an `events` array. **Hosted** webhooks (SSE stream and `GET /events`) receive every standard event type whatever `events` says — only the `message_type` direction filter applies — so filter on `event.type` on your side. Opt-in types (`message_read`, `message_reaction`, `message_edited`, `message_deleted`, `message_delivered`, `message_failed`, `call`, `seat_status`) reach any webhook, hosted or custom, only when named in `events`.
+  By default, webhooks listen to **all** event types. In **custom mode**, you can filter specific events when creating the webhook by passing an `events` array. **Hosted** webhooks (SSE stream and `GET /events`) receive every standard event type whatever `events` says — only the `message_type` direction filter applies — so filter on `event.type` on your side. Opt-in types (`message_read`, `message_reaction`, `message_edited`, `message_deleted`, `message_delivered`, `message_failed`, `call`, `seat_status`, calendar types) reach any webhook, hosted or custom, only when named in `events`.
 </Note>
 
 <Warning>
@@ -681,6 +683,32 @@ Sales Navigator connects on its own at the first Sales Navigator action, or righ
 | `event.status` | `string` | `connected` (seat opened, or moved to another contract) or `disconnected` |
 | `event.contract_id` / `event.seat_id` | `string` | The seat's contract and seat ids |
 | `event.reason` | `string` | Only on `disconnected`: why the seat was lost |
+
+### Calendar events
+
+Opt-in: name the types in `events`, on an email account connected with its calendar. Changes are picked up within about a minute. `calendar_event` is the [event object](/api-reference/v2/calendar/events); on `calendar_event_deleted` it only carries `id`, `calendar_id` and, when known, `master_event_id` and `ical_uid`. Calendar types carry a `calendar` object instead.
+
+```json
+{
+  "event_id": "6b1a0c2f3fe1c2a9b4d51e09",
+  "account_id": "69ee261e41fc4cbecf9f34d1",
+  "account_name": "you@company.com",
+  "platform": "email",
+  "event": {
+    "type": "calendar_event_updated",
+    "calendar_event": {
+      "id": "7k3m0q2v9r1s4t6u8w0y",
+      "calendar_id": "you@company.com",
+      "title": "Demo",
+      "start": { "date_time": "2026-12-15T11:00:00+01:00", "time_zone": "Europe/Paris" },
+      "end": { "date_time": "2026-12-15T11:30:00+01:00", "time_zone": "Europe/Paris" },
+      "attendees": [{ "email": "prospect@example.com", "response_status": "yes" }]
+    },
+    "timestamp": "2026-12-12T10:01:02.123456"
+  },
+  "timestamp": "2026-12-12T10:01:02.123456"
+}
+```
 
 ### Disconnection
 
