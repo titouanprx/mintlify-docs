@@ -1,0 +1,168 @@
+---
+title: 'Apply to a Job'
+api: 'POST /v2/jobs'
+description: 'Read the Easy Apply form of a job and submit the application.'
+---
+
+## Overview
+
+Apply to an Easy Apply job in two calls: read the form, then send the answers. Works with any LinkedIn account.
+
+<Note>Each call consumes **1 credit**. Ignore this if you're on per-seat pricing: usage is unlimited.</Note>
+
+<Warning>An application can't be withdrawn through the API.</Warning>
+
+## Request
+
+<ParamField header="x-api-key" type="string" required>
+  Your API key for authentication.
+</ParamField>
+
+<ParamField body="account_id" type="string" required>
+  The unique identifier of the account to use.
+</ParamField>
+
+<ParamField body="action" type="string" required>
+  `"get_apply_form"` or `"apply"`.
+</ParamField>
+
+<ParamField body="params" type="object" required>
+  <Expandable title="params properties">
+    <ParamField body="job_id" type="string" required>
+      The job id, or `job_url`. Take it from [Search Jobs](/api-reference/v2/jobs/search), on jobs with `easy_apply: true`.
+    </ParamField>
+    <ParamField body="answers" type="object">
+      `apply` only: `{question_id: answer}`. Questions LinkedIn pre-fills can be left out.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="object">
+  <Expandable title="get_apply_form">
+    <ResponseField name="can_apply" type="boolean">
+      `false` when the form holds a question that can't be answered through the API yet (choice, checkbox, date, upload).
+    </ResponseField>
+    <ResponseField name="already_applied" type="boolean">The account already applied to this job.</ResponseField>
+    <ResponseField name="questions" type="array">
+      Each with `question_id`, `label`, `type`, the `pattern` an answer must match, and the `value` LinkedIn pre-fills (email, phone, resume on file).
+    </ResponseField>
+  </Expandable>
+  <Expandable title="apply">
+    <ResponseField name="applied" type="boolean">`true` once LinkedIn confirms the application.</ResponseField>
+    <ResponseField name="answers_sent" type="integer">Number of questions answered.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Errors
+
+Nothing is sent to LinkedIn when `apply` returns one of these. Read `error.sub_code`:
+
+- `NOT_EASY_APPLY`: the job is applied to on the employer's site.
+- `ALREADY_APPLIED`, `JOB_CLOSED`.
+- `UNSUPPORTED_FORM`: the form has `can_apply: false`.
+- `MISSING_ANSWERS`, `INVALID_ANSWER`, `UNKNOWN_QUESTION`: fix `answers` and retry.
+
+On `APPLY_FAILED`, check the job with action `"get"` (`viewer.applied`) before retrying.
+
+<RequestExample>
+```json get_apply_form
+{
+  "account_id": "your-account-id",
+  "action": "get_apply_form",
+  "params": {
+    "job_id": "4178681638"
+  }
+}
+```
+
+```json apply
+{
+  "account_id": "your-account-id",
+  "action": "apply",
+  "params": {
+    "job_id": "4178681638",
+    "answers": {
+      "ea.q::32647306372::UNKNOWN::value_0_0": "4"
+    }
+  }
+}
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 (get_apply_form)
+{
+  "success": true,
+  "data": {
+    "linkedin_job_id": "4178681638",
+    "job_url": "https://www.linkedin.com/jobs/view/4178681638/",
+    "can_apply": true,
+    "already_applied": false,
+    "unsupported_questions": [],
+    "questions": [
+      {
+        "question_id": "ea.q::32647306348::EMAIL::email",
+        "category": "EMAIL",
+        "label": "Email address",
+        "type": "text",
+        "pattern": null,
+        "value": "jane@example.com",
+        "supported": true
+      },
+      {
+        "question_id": "ea.q::32647306372::UNKNOWN::value_0_0",
+        "category": "UNKNOWN",
+        "label": "How many years of experience do you have in sales?",
+        "type": "text",
+        "pattern": "^[0-9]+$",
+        "value": null,
+        "supported": true
+      }
+    ]
+  },
+  "metadata": {
+    "action": "get_apply_form",
+    "account_id": "your-account-id",
+    "credits_consumed": 1,
+    "timestamp": "2026-11-14T14:10:02.118402"
+  }
+}
+```
+
+```json 200 (apply)
+{
+  "success": true,
+  "data": {
+    "linkedin_job_id": "4178681638",
+    "job_url": "https://www.linkedin.com/jobs/view/4178681638/",
+    "applied": true,
+    "answers_sent": 2
+  },
+  "metadata": {
+    "action": "apply",
+    "account_id": "your-account-id",
+    "credits_consumed": 1,
+    "timestamp": "2026-11-14T14:10:09.402117"
+  }
+}
+```
+
+```json 400
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_PARAMS",
+    "message": "An answer is required for: ea.q::32647306372::UNKNOWN::value_0_0. Nothing was sent.",
+    "sub_code": "MISSING_ANSWERS"
+  },
+  "metadata": {
+    "action": "apply",
+    "account_id": "your-account-id",
+    "credits_consumed": 1,
+    "timestamp": "2026-11-14T14:10:09.402117"
+  }
+}
+```
+</ResponseExample>
