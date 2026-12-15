@@ -34,6 +34,14 @@ Connect a new channel account (LinkedIn, WhatsApp, etc.) to your API key. Once c
   Authentication token/cookie for direct token-based connection. Alternative to email+password.
 </ParamField>
 
+<ParamField body="user_agent" type="string">
+  LinkedIn only, with `login_token`. The User-Agent of the browser the token comes from. Used for every later request of this account. Send it again each time you send a new `login_token`.
+</ParamField>
+
+<ParamField body="login_token_premium" type="string">
+  LinkedIn only. Your own Sales Nav cookie (`li_a`), with `login_token` or `account_id`. Optional: `sales_nav: true` opens the seat without it. See [Sales Nav](#sales-nav) below.
+</ParamField>
+
 <ParamField body="phone_number" type="string">
   WhatsApp only. The number to link, e.g. `+33612345678`. Sets the proxy country when `country` is not given.
 </ParamField>
@@ -123,10 +131,13 @@ Connect a new channel account (LinkedIn, WhatsApp, etc.) to your API key. Once c
       Ready-to-display sentence for your user, built from `checkpoint_type` and `sent_to`, e.g. `LinkedIn sent a verification code to the phone number ending with 23.` `message` keeps its generic wording.
     </ResponseField>
     <ResponseField name="sales_nav" type="object">
-      Present when `sales_nav: true` was requested. `{ "connected": true, "contract_id": "...", "seat_id": "..." }` on success, or `{ "connected": false, "error": "..." }` if no seat could be activated. When the login returns `checkpoint_required`, this is `{ "pending": true }` and the seat is activated once the checkpoint completes.
+      Present when `sales_nav: true` or `login_token_premium` was sent. `{ "connected": true, "contract_id": "...", "seat_id": "..." }` on success, or `{ "connected": false, "error": "..." }` if no seat could be activated. When the login returns `checkpoint_required`, this is `{ "pending": true }` and the seat is activated once the checkpoint completes.
     </ResponseField>
     <ResponseField name="recruiter" type="object">
       Present when `products` includes `recruiter`. `{ "connected": true, "contract_id": "...", "seat_id": "..." }`, or `{ "connected": false, "error": "..." }`. `{ "pending": true }` while a 2FA is pending.
+    </ResponseField>
+    <ResponseField name="user_agent" type="string">
+      Present when `user_agent` was given.
     </ResponseField>
     <ResponseField name="proxy" type="object">
       Present when `proxy` was given: `{ "mode": "custom", "host": "...", "port": 8080 }`.
@@ -268,10 +279,21 @@ An iMessage line is a dedicated US or UK number. It is not connected with `/v2/l
 
 ### Sales Nav
 
-The Sales Nav seat is derived from the account's existing session — there is **no separate login**. There are two ways to activate it:
+The Sales Nav seat is derived from the account's existing session — there is **no separate login**. There are three ways to activate it:
 
 1. **At login** — pass `sales_nav: true` alongside your credentials or `login_token`. The seat is activated in the same request.
 2. **On an already-connected account** — pass `account_id` + `sales_nav: true` (no credential, no credit). Ideal when the user buys Sales Nav after connecting.
+3. **With your own cookie** — pass `login_token_premium` (`li_a`). Open Sales Nav first, then copy `li_at` and `li_a` together from the same browser: opening Sales Nav changes `li_at`.
+
+```json Browser session
+{
+  "platform": "linkedin",
+  "login_token": "<li_at>",
+  "login_token_premium": "<li_a>",
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ...",
+  "proxy": "http://user:pass@host:port"
+}
+```
 
 The seat is attached to the account and renewed automatically when it expires. Activating a seat never breaks an otherwise-successful login: if the account has no Sales Nav license, you still get `status: connected` with `sales_nav.connected: false`.
 
