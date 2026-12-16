@@ -150,4 +150,20 @@ Follows a person (their posts appear in the account's feed, without a connection
   }
 }
 ```
+
+```json 422 — Profile without a Follow option
+{
+  "success": false,
+  "error": {
+    "code": "CHANNEL_ERROR",
+    "message": "LinkedIn does not allow following this profile. Send a connection request instead.",
+    "sub_code": "FOLLOW_NOT_ALLOWED"
+  },
+  "metadata": {
+    "action": "follow",
+    "credits_consumed": 1,
+    "timestamp": "2026-12-16T08:26:04Z"
+  }
+}
+```
 </ResponseExample>
