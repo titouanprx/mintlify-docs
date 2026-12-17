@@ -1,0 +1,201 @@
+---
+title: 'Company Page'
+api: 'POST /v2/network'
+description: 'Invite connections to follow a page you admin, list its followers, read its analytics.'
+---
+
+## Overview
+
+Actions for a LinkedIn company page the account **administers**:
+
+- `invite_to_follow_page`: invite 1st-degree connections to follow the page.
+- `get_page_invite_credits`: the page's invitation credits.
+- `check_page_invitations`: whether each profile can be invited, already follows or was already invited.
+- `list_page_followers`: the members following the page.
+- `get_company_analytics` (on `POST /v2/profiles`): followers, visitors and posts stats.
+
+On a page the account does not administer, every action answers `CHANNEL_ERROR` with `sub_code: "NOT_PAGE_ADMIN"`.
+
+<Note>1 credit per request; `list_page_followers` 1 credit per 10 results. Ignore this if you're on per-seat pricing: usage is unlimited.</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your API key for authentication.
+</ParamField>
+
+<ParamField body="account_id" type="string" required>
+  The unique identifier of the account to use.
+</ParamField>
+
+Every action takes `company_url`: the page URL (`https://www.linkedin.com/company/linkup-api/`), its numeric id or `urn:li:fsd_company:…`.
+
+## Invite to follow
+
+`action: "invite_to_follow_page"`
+
+Invites up to 50 profiles per call to follow the page. LinkedIn limits this to **1st-degree connections** and to **50 invitation credits per page per month**: one credit per invitation, returned when the invitation is accepted. Members who already follow the page or were already invited come back as `skipped`, without spending a credit. Not enough credits left: `CHANNEL_ERROR`, `sub_code: "NO_INVITE_CREDITS"`, with `next_refill_on`.
+
+<ParamField body="params" type="object" required>
+  <Expandable title="params properties">
+    <ParamField body="company_url" type="string" required>The page.</ParamField>
+    <ParamField body="profiles" type="string[]" required>
+      The people to invite (max 50): profile URLs, public slugs, member ids (`ACoAA…`) or `urn:li:fsd_profile:…`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="data" type="object">
+  <Expandable title="data properties">
+    <ResponseField name="invited_count" type="integer">How many profiles were invited.</ResponseField>
+    <ResponseField name="remaining_credits" type="integer">Credits left after this call.</ResponseField>
+    <ResponseField name="results" type="object[]">
+      One entry per profile, in order: `profile`, `profile_id`, `profile_urn`, `status` (`invited`, `skipped` or `error`), `status_label` (LinkedIn's reason on `skipped`: `Following`, `Invited`), `message`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Invitation credits
+
+`action: "get_page_invite_credits"`, params: `company_url`.
+
+Returns `remaining_credits`, `monthly_credits` and `next_refill_on` (`YYYY-MM-DD`).
+
+## Invitation status
+
+`action: "check_page_invitations"`, params: `company_url`, `profiles` (max 50).
+
+Returns `results`, one entry per profile: `can_invite` (`true` when an invitation can be sent) and `status_label`, LinkedIn's own label (`Following`, `Invited`, or `null`).
+
+## Page followers
+
+`action: "list_page_followers"`
+
+<ParamField body="params" type="object" required>
+  <Expandable title="params properties">
+    <ParamField body="company_url" type="string" required>The page.</ParamField>
+    <ParamField body="count" type="integer" default={20}>Number of followers to return. **Capped at `100`** per call.</ParamField>
+    <ParamField body="offset" type="integer" default={0}>Zero-indexed offset. Use `pagination.next_offset` to fetch the next page.</ParamField>
+  </Expandable>
+</ParamField>
+
+Returns `followers`, newest first: `name`, `first_name`, `last_name`, `job_title`, `profile_url`, `profile_urn`, `member_distance` (`DISTANCE_1` for a connection, otherwise LinkedIn's distance, e.g. `DISTANCE_2`), `followed_since` (LinkedIn's own text, e.g. `December 2026`). `pagination` is the same object as [`list_connections`](/api-reference/v2/network/list-connections). The total follower count is `followersCount` in [Get Company](/api-reference/v2/profiles/get-company).
+
+## Page analytics
+
+`POST /v2/profiles`, `action: "get_company_analytics"`
+
+<ParamField body="params" type="object" required>
+  <Expandable title="params properties">
+    <ParamField body="company_url" type="string" required>The page.</ParamField>
+    <ParamField body="days" type="integer" default={30}>Period, in days up to yesterday. Max `365`.</ParamField>
+  </Expandable>
+</ParamField>
+
+Returns `period` (`start_date`, `end_date`) and:
+
+- `followers`: `total_followers`, `new_followers`, `timeline`, `follower_demographics`.
+- `visitors`: `page_views`, `unique_visitors`, `custom_button_clicks`, `timeline`, `visitor_demographics`.
+- `content` (the page's posts): `impressions`, `reactions`, `comments`, `reposts`, `timeline`.
+
+Each `timeline` point is `{date, value, breakdown}`: `breakdown` splits `value` the way LinkedIn does (`organic` / `sponsored`, `desktop` / `mobile`). Points are daily; over 90 days, `visitors` and `content` points are monthly, dated on the first day they cover.
+
+<ResponseExample>
+```json 200 — invite_to_follow_page
+{
+  "success": true,
+  "data": {
+    "company_id": "105980822",
+    "company_urn": "urn:li:fsd_company:105980822",
+    "invited_count": 1,
+    "remaining_credits": 48,
+    "results": [
+      {
+        "profile": "https://www.linkedin.com/in/john-doe/",
+        "profile_id": "ACoAAGOTIYIBlqheYWb-Mm6ygh4ErjKMId2CNMo",
+        "profile_urn": "urn:li:fsd_profile:ACoAAGOTIYIBlqheYWb-Mm6ygh4ErjKMId2CNMo",
+        "status": "invited"
+      },
+      {
+        "profile": "https://www.linkedin.com/in/jane-doe/",
+        "profile_id": "ACoAAEMT_nsB5U1uon01_EjK9Yf4En52jDd2hGE",
+        "profile_urn": "urn:li:fsd_profile:ACoAAEMT_nsB5U1uon01_EjK9Yf4En52jDd2hGE",
+        "status": "skipped",
+        "status_label": "Following",
+        "message": "LinkedIn does not allow inviting this member (Following)"
+      }
+    ]
+  },
+  "metadata": {
+    "action": "invite_to_follow_page",
+    "account_id": "your-account-id",
+    "credits_consumed": 1,
+    "timestamp": "2026-12-17T10:15:48Z"
+  }
+}
+```
+
+```json 200 — get_company_analytics
+{
+  "success": true,
+  "data": {
+    "company_id": "105980822",
+    "company_urn": "urn:li:fsd_company:105980822",
+    "period": { "days": 30, "start_date": "2026-11-17", "end_date": "2026-12-16" },
+    "followers": {
+      "total_followers": 157,
+      "new_followers": 2,
+      "timeline": [
+        { "date": "2026-12-15", "value": 1, "breakdown": { "sponsored": 0, "organic": 1 } }
+      ],
+      "follower_demographics": [
+        { "category": "REGION_GEO", "value": "Greater Paris Metropolitan Region, France", "percent": 18.5 }
+      ]
+    },
+    "visitors": {
+      "page_views": 125,
+      "unique_visitors": 57,
+      "custom_button_clicks": 0,
+      "timeline": [
+        { "date": "2026-12-16", "value": 11, "breakdown": { "desktop": 11, "mobile": 0 } }
+      ],
+      "visitor_demographics": [
+        { "category": "OCCUPATION", "value": "Business Development", "percent": 62.4 }
+      ]
+    },
+    "content": {
+      "impressions": 0,
+      "reactions": 0,
+      "comments": 0,
+      "reposts": 0,
+      "impressions_change_percent": 0.0,
+      "timeline": [
+        { "date": "2026-12-16", "value": 0, "breakdown": { "organic": 0, "sponsored": 0 } }
+      ],
+      "other_metrics": {}
+    }
+  },
+  "metadata": {
+    "action": "get_company_analytics",
+    "account_id": "your-account-id",
+    "credits_consumed": 1,
+    "timestamp": "2026-12-17T10:13:47Z"
+  }
+}
+```
+
+```json 422 — Not an admin of the page
+{
+  "success": false,
+  "error": {
+    "code": "CHANNEL_ERROR",
+    "message": "This account is not an admin of this company page.",
+    "sub_code": "NOT_PAGE_ADMIN"
+  },
+  "metadata": {
+    "action": "get_page_invite_credits",
+    "account_id": "your-account-id",
+    "credits_consumed": 1,
+    "timestamp": "2026-12-17T10:13:25Z"
+  }
+}
+```
+</ResponseExample>
