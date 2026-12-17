@@ -40,7 +40,7 @@ Branch on `code` and `sub_code`, never on `message`: the text may change, the co
 | Code | HTTP | Meaning |
 |---|---|---|
 | `INVALID_API_KEY` | 403 | The `x-api-key` header is missing or invalid. |
-| `INVALID_ACCOUNT` | 404 | The `account_id` doesn't exist under your API key. |
+| `INVALID_ACCOUNT` | 404 | The `account_id` doesn't exist under your API key. With `sub_code: "ROUTE_NOT_FOUND"`, the URL matches no route: check the method and the path. |
 | `ACCOUNT_INACTIVE` | 403 | The account's session stopped working during the call. |
 | `INVALID_ACTION` | 400 | The action doesn't exist for this endpoint, or not on this account (no credit charged). |
 | `INVALID_PARAMS` | 400 | A parameter is missing or invalid, the target doesn't exist (`PROFILE_NOT_FOUND`), or the `account_id` is disconnected (`ACCOUNT_DISCONNECTED`). |
@@ -187,7 +187,7 @@ Branch on `code` and `sub_code`, never on `message`: the text may change, the co
 | Email | `MAILBOX_AUTHORIZATION_FAILED`, `MAILBOX_PERMISSIONS_MISSING`, `MAILBOX_CONNECTION_FAILED`, `NO_GMAIL_MAILBOX`, `MICROSOFT_SENDING_UNAVAILABLE`, `IMAP_AUTH_FAILED`, `IMAP_CONNECTION_FAILED` |
 | WhatsApp | `WHATSAPP_LINK_EXPIRED`, `WHATSAPP_LINK_REFUSED`, `NOT_ON_WHATSAPP`, `SEND_FAILED`, `CHAT_NOT_FOUND`, `WHATSAPP_REFUSED` (WhatsApp refused the request, `message` says why) |
 | iMessage | `IMESSAGE_CONTACT_LIMIT`, `IMESSAGE_DAILY_NEW_CONTACT_LIMIT`, `IMESSAGE_NEW_CONTACT_INTERVAL`, `IMESSAGE_FOLLOW_UP_INTERVAL`, `IMESSAGE_FOLLOW_UP_TOO_SOON`, `IMESSAGE_RECIPIENT_MUST_REPLY`, `IMESSAGE_FIRST_MESSAGE_CONTENT`, `IMESSAGE_SEND_REFUSED`, `IMESSAGE_TYPING_UNAVAILABLE`, `IMESSAGE_UNAVAILABLE` — see [iMessage limits](/api-reference/v2/best-practices#imessage-limits) |
-| Other | `COMPANY_NOT_FOUND` (enrich), `CONNECT_LINK_UNAVAILABLE`, `CONNECTION_FAILED` (hosted connection links) |
+| Other | `ROUTE_NOT_FOUND` (unknown URL, sent with `INVALID_ACCOUNT`), `COMPANY_NOT_FOUND` (enrich), `CONNECT_LINK_UNAVAILABLE`, `CONNECTION_FAILED` (hosted connection links) |
 
 ### Refused send
 

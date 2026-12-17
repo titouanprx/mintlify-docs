@@ -91,10 +91,10 @@ Create a webhook listener for one of your connected accounts. The delivery mode 
       The webhook URL (custom mode only)
     </ResponseField>
     <ResponseField name="stream_url" type="string">
-      SSE stream endpoint (hosted mode only)
+      SSE stream endpoint (hosted mode only). A path on `https://api.linkupapi.com`: it already starts with `/v2`.
     </ResponseField>
     <ResponseField name="events_url" type="string">
-      Stored-events polling endpoint (both modes) — the catch-up path
+      Stored-events polling endpoint (both modes) — the catch-up path. Same form as `stream_url`.
     </ResponseField>
     <ResponseField name="deliveries_url" type="string">
       Delivery log endpoint (custom mode only)

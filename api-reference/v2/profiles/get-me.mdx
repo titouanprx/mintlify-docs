@@ -58,7 +58,9 @@ For a **WhatsApp** account, returns the linked number's profile instead: see the
     <ResponseField name="email" type="string">Email address (when available).</ResponseField>
     <ResponseField name="phone" type="string">Phone number (when available).</ResponseField>
     <ResponseField name="website" type="string">Website URL (when available).</ResponseField>
-    <ResponseField name="connection_count" type="integer">Number of connections.</ResponseField>
+    <ResponseField name="connection_count" type="integer">The count LinkedIn shows on the profile: its followers. Same value as `follower_count`.</ResponseField>
+    <ResponseField name="follower_count" type="integer | null">Number of followers.</ResponseField>
+    <ResponseField name="connections_count" type="integer | null">Number of connections.</ResponseField>
     <ResponseField name="is_premium" type="boolean">`true` if the account has any paid LinkedIn plan (Premium, Sales Navigator, Recruiter Lite…).</ResponseField>
     <ResponseField name="subscription" type="object | null">
       Only with `include_subscription: true`. `plan` is LinkedIn's own plan name (e.g. `"Sales Navigator Core"`, `"Recruiter Lite"`), `null` without a paid plan; `renewal` is LinkedIn's renewal line (e.g. `"Renews on November 23, 2026"`). `subscription` is `null` when LinkedIn's subscription page could not be read.
@@ -138,6 +140,8 @@ For a **WhatsApp** account, returns the linked number's profile instead: see the
     "phone": "",
     "website": "",
     "connection_count": 842,
+    "follower_count": 842,
+    "connections_count": 815,
     "is_premium": true,
     "profile_views": 0,
     "post_impressions": 0,
